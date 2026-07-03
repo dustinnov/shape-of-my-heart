@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A Love Letter in Bloom ❤️</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Poppins:wght@300;400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            /* === PENGATURAN BACKGROUND GAMBAR === */
+            background-image: url('background-foto.jpg'); 
+            background-size: cover;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+            background-position: center;
+            
+            background-color: #15050d; 
+            color: #f3e9f0;
+            font-family: 'Poppins', sans-serif;
+            min-height: 100vh;
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(21, 5, 13, 0.75); 
+            z-index: -1;
+        }
+
+        /* Container untuk semua partikel bunga */
+        #particle-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            pointer-events: none;
+            z-index: 999;
+            overflow: hidden;
+        }
+
+        /* 1. Efek Ledakan (Klik Tombol) */
+        .flower-particle {
+            position: absolute;
+            font-size: 24px;
+            animation: burstAndFloat 2.5s ease-out forwards;
+        }
+
+        @keyframes burstAndFloat {
+            0% {
+                transform: translate(-50%, -50%) scale(0) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translate(var(--x), var(--y)) scale(1) rotate(var(--r));
+                opacity: 0;
+            }
+        }
+
+        /* 2. Efek Bunga Berguguran dari Atas (Background) */
+        .falling-flower {
+            position: absolute;
+            top: -10%; /* Mulai dari luar layar atas */
+            opacity: 0.8;
+            animation: fall linear infinite;
+        }
+
+        @keyframes fall {
+            0% {
+                transform: translate(0, 0) rotate(0deg);
+                opacity: 0;
+            }
+            10% {
+                opacity: 1; /* Muncul perlahan */
+            }
+            90% {
+                opacity: 1;
+            }
+            100% {
+                /* Bergerak ke bawah dan sedikit meliuk ke samping */
+                transform: translate(var(--sway), 110vh) rotate(var(--rot));
+                opacity: 0; /* Menghilang di bawah layar */
+            }
+        }
+
+        /* ================= SCREEN 1: HALAMAN PASSWORD & KADO ================= */
+        .gift-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+            transition: opacity 0.8s ease;
+        }
+
+        .gift-box {
+            font-size: 80px;
+            margin-bottom: 20px;
+            animation: pulse 1.5s infinite ease-in-out;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.08); }
+        }
+
+        .password-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+            width: 80%;
+            max-width: 300px;
+        }
+
+        .password-container label {
+            font-family: 'Playfair Display', serif;
+            font-style: italic;
+            color: #bfa3b5;
+            font-size: 0.95rem;
+            text-align: center;
+        }
+
+        .password-input {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            padding: 12px 20px;
+            border-radius: 30px;
+            color: #fff;
+            text-align: center;
+            font-size: 1rem;
+            letter-spacing: 3px;
+            outline: none;
+            transition: all 0.3s;
+        }
+
+        .password-input:focus {
+            border-color: #e2a8c7;
+            box-shadow: 0 0 15px rgba(226, 168, 199, 0.2);
+        }
+
+        .btn-style {
+            background: #e2a8c7;
+            color: #2a111e;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 25px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: transform 0.2s, background 0.3s;
+            box-shadow: 0 4px 15px rgba(226, 168, 199, 0.2);
+        }
+
+        .btn-style:hover {
+            transform: scale(1.05);
+            background: #f0bdda;
+        }
+
+        /* ================= MUSIC PLAYER FLOATING (KIRI) ================= */
+        .spotify-player {
+            position: fixed;
+            bottom: 30px;
+            left: -350px;
+            width: 300px;
+            background: rgba(42, 17, 30, 0.6);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            padding: 15px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            z-index: 90;
+            transition: left 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .spotify-player.show {
+            left: 30px;
+        }
+
+        .album-art {
+            width: 60px;
+            height: 60px;
+            background: #fff;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .album-art img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .track-details { flex-grow: 1; }
+        .track-details h4 { font-size: 0.9rem; font-weight: 500; color: #fff; }
+        .track-details p { font-size: 0.75rem; color: #bfa3b5; }
+        .play-btn { font-size: 1.5rem; color: #fff; cursor: pointer; }
+
+        /* ================= SCREEN 2: MAIN SCROLLABLE CONTENT ================= */
+        .main-content {
+            display: none;
+            opacity: 0;
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 80px 20px 100px 20px;
+            transition: opacity 1s ease;
+        }
+
+        .hero-section {
+            text-align: center;
+            margin-bottom: 60px;
+        }
+
+        .subtitle {
+            font-family: 'Playfair Display', serif;
+            font-style: italic;
+            color: #d4a5c1;
+            font-size: 1.1rem;
+            margin-bottom: 10px;
+        }
+
+        .main-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.5rem;
+            font-weight: 400;
+            letter-spacing: 1px;
+            margin-bottom: 15px;
+        }
+
+        .spinning-flower {
+            font-size: 2.5rem;
+            color: #e2a8c7;
+            margin: 25px 0;
+            animation: spin 8s linear infinite;
+            display: inline-block;
+        }
+
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+
+        .content-section {
+            background: rgba(42, 17, 30, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 24px;
+            padding: 30px;
+            margin-bottom: 40px;
+            text-align: center;
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+        }
+
+        .section-tag {
+            font-family: 'Playfair Display', serif;
+            font-style: italic;
+            color: #d4a5c1;
+            font-size: 1rem;
+            margin-bottom: 15px;
+        }
+
+        .section-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.8rem;
+            font-weight: 400;
+            margin-bottom: 25px;
+        }
+
+        .letter-p {
+            font-size: 0.95rem;
+            line-height: 1.8;
+            color: #dfd3dc;
+        }
+
+        .reasons-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .reason-card {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            padding: 20px 10px;
+            border-radius: 16px;
+            transition: background 0.3s;
+        }
+
+        .reason-card:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .reason-card i {
+            font-size: 1.2rem;
+            color: #e2a8c7;
+            margin-bottom: 10px;
+        }
+
+        .reason-card h5 {
+            font-size: 0.8rem;
+            font-weight: 500;
+            color: #dfd3dc;
+        }
+
+        .photo-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+
+        .photo-box {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 12px;
+            overflow: hidden;
+            position: relative;
+            aspect-ratio: 1 / 1;
+        }
+
+        .photo-box img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .photo-overlay {
+            position: absolute;
+            bottom: 10px;
+            left: 10px;
+            font-family: 'Playfair Display', serif;
+            font-style: italic;
+            font-size: 0.9rem;
+            color: #fff;
+            text-shadow: 1px 1px 4px rgba(0,0,0,0.8);
+        }
+
+        .navigation-area {
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        /* ================= SCREEN 3: HALAMAN VIDEO (DI AKHIR) ================= */
+        .video-page {
+            display: none;
+            opacity: 0;
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 80px 20px 150px 20px;
+            transition: opacity 1s ease;
+            text-align: center;
+        }
+
+        .video-wrapper {
+            width: 100%;
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.6);
+            background: #000;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .video-wrapper video {
+            width: 100%;
+            display: block;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="particle-container"></div>
+
+    <div class="gift-screen" id="giftScreen">
+        <div class="gift-box">🎁</div>
+        <div class="password-container">
+            <label for="passwordField">Masukkan Password untuk Membuka</label>
+            <input type="password" id="passwordField" class="password-input" placeholder="••••">
+            <button class="btn-style" onclick="verifikasiPassword()">Buka Kado ❤️</button>
+        </div>
+    </div>
+
+    <div class="spotify-player" id="spotifyPlayer">
+        <div class="album-art">
+            <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQlWiTQPsdBpoAxaIqXWXIqHx45SaLiVWUcgbnJTHAB2A&s=10" alt="Album Art">
+        </div>
+        <div class="track-details">
+            <h4 id="songTitle">Shape of My Heart</h4>
+            <p id="artistName"> Backstreet Boys</p>
+        </div>
+        <div class="play-btn" onclick="toggleMusic()">
+            <i class="fa-solid fa-circle-pause" id="playIcon"></i>
+        </div>
+        <audio id="bgMusic" loop src="shape of my heart.mp3"></audio>
+    </div>
+
+    <div class="main-content" id="mainContent">
+        
+        <div class="hero-section">
+            <p class="subtitle">a love letter in bloom</p>
+            <h1 class="main-title">For You, My Everything</h1>
+            <div class="spinning-flower">🌸</div>
+        </div>
+
+        <div class="content-section">
+            <p class="section-tag">from my heart</p>
+            <h2 class="section-title">Now let me show you the shape of my heart.</h2>
+            <p class="letter-p">
+                
+Melalui tulisan ini, aku ingin meminta maaf dari lubuk hatiku yang paling dalam. Aku tahu, akhir-akhir ini aku sudah mengecewakanmu, membuatmu sedih, dan mungkin membuat senyum yang paling aku suka di wajahmu perlahan pudar.
+
+Melihat ke belakang pada hal-hal yang sudah aku lakukan, aku teringat dengan lirik lagu *Shape of My Heart*. Terkadang, aku bertingkah egois, bersembunyi di balik ego, atau tanpa sadar memainkan peran yang malah menyakitimu. Seperti kata lagu itu, "Looking back on the things I've done... I was trying to be someone, I played my part." Aku sadar, kebodohanku telah menutupi hal yang sebenarnya paling berharga dalam hidupku, yaitu kamu.
+
+Namun, di balik semua rasa kecewa yang sudah aku timbulkan, ada satu hal yang tidak akan pernah berubah: aku tetap sangat menyayangimu. Aku ingin selalu ada untuk menemani kamu di masa-masa sulitmu, begitu pun sebaliknya, aku sangat berharap kamu juga bersedia menemaniku di masa-masa sulitku. Aku ingin kita menjadi kuat dan melewati semuanya sama-sama. Cintaku padamu tidak berkurang sedikit pun karena pertengkaran atau kesalahan ini.
+
+Tolong beri aku kesempatan untuk memperbaiki semuanya. Izinkan aku menunjukkan kepadamu *the shape of my heart* yang sesungguhnya—bentuk hatiku yang utuh, yang tulus, dan yang hanya berisi namamu di dalamnya. Aku tidak ingin lagi memakai topeng atau ego yang menghalangi hubungan kita. Aku hanya ingin menjadi versi diriku yang terbaik untukmu.
+
+Terima kasih karena selalu bersabar denganku. Aku berjanji akan belajar dari kesalahan ini dan berusaha lebih keras untuk tidak lagi mengecewakanmu. Aku sayang kamu🩷
+                <br><br>
+                — Always yours ❤️
+            </p>
+        </div>
+
+        <div class="content-section">
+            <p class="section-tag">a thousand reasons why</p>
+            <h2 class="section-title">Why I Love You</h2>
+            
+            <div class="reasons-grid">
+                <div class="reason-card">
+                    <i class="fa-solid fa-face-smile-beam"></i>
+                    <h5>Your Smile</h5>
+                </div>
+                <div class="reason-card">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i>
+                    <h5>Your Soul</h5>
+                </div>
+                <div class="reason-card">
+                    <i class="fa-solid fa-heart-pulse"></i>
+                    <h5>Your Kindness</h5>
+                </div>
+                <div class="reason-card">
+                    <i class="fa-solid fa-music"></i>
+                    <h5>Your Laughter</h5>
+                </div>
+                <div class="reason-card">
+                    <i class="fa-solid fa-hand-holding-heart"></i>
+                    <h5>Your Strength</h5>
+                </div>
+                <div class="reason-card">
+                    <i class="fa-solid fa-star"></i>
+                    <h5>Simply You</h5>
+                </div>
+            </div>
+        </div>
+
+        <div class="content-section">
+            <p class="section-tag">captured in time</p>
+            <h2 class="section-title">Your Beautiful Pictures</h2>
+            <div class="photo-grid">
+                <div class="photo-box">
+                    <img src="1.jpeg" alt="Foto 1">
+                    <div class="photo-overlay">you</div>
+                </div>
+                <div class="photo-box">
+                    <img src="4.jpeg" alt="Foto 2">
+                    <div class="photo-overlay">are</div>
+                </div>
+                <div class="photo-box">
+                    <img src="3.jpeg" alt="Foto 3">
+                    <div class="photo-overlay">so</div>
+                </div>
+                <div class="photo-box">
+                    <img src="2.jpeg" alt="Foto 4">
+                    <div class="photo-overlay">beautiful</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="navigation-area">
+            <button class="btn-style" onclick="keHalamanVideo()">Buka Kejutan Terakhir... ✨</button>
+        </div>
+
+    </div>
+
+    <div class="video-page" id="videoPage">
+        
+        <div class="hero-section">
+            <p class="subtitle">the final chapter</p>
+            <h1 class="main-title">A Special Video For You 🎬</h1>
+            <div class="spinning-flower" style="animation-duration: 4s;">❤️</div>
+        </div>
+
+        <div class="content-section" style="padding: 15px;">
+            <div class="video-wrapper">
+                <video id="specialVideo" controls loop>
+                    <source src="vidio-pacar.mp4" type="video/mp4">
+                    Browser kamu tidak mendukung pemutar video.
+                </video>
+            </div>
+        </div>
+
+        <div class="content-section" style="background: transparent; border: none; margin-bottom: 0;">
+            <p class="section-tag">always & forever</p>
+            <h2 class="section-title" style="font-size: 1.4rem;">You Are Loved Beyond Words</h2>
+            <p style="font-size: 0.8rem; color: #8c6a80; margin-top: 20px;">Made with love, just for you ✨</p>
+        </div>
+
+    </div>
+
+    <script>
+        const PASSWORD_BENAR = "1212"; // SILAHKAN GANTI PASSWORD DI SINI
+
+        const music = document.getElementById('bgMusic');
+        const playIcon = document.getElementById('playIcon');
+        const specialVideo = document.getElementById('specialVideo');
+        
+        // VARIABEL BARU: Untuk menyimpan interval bunga berguguran
+        let flowerInterval; 
+
+        // --- 1. VERIFIKASI PASSWORD ---
+        function verifikasiPassword() {
+            const inputPassword = document.getElementById('passwordField').value;
+
+            if (inputPassword === PASSWORD_BENAR) {
+                const giftScreen = document.getElementById('giftScreen');
+                const mainContent = document.getElementById('mainContent');
+                const spotifyPlayer = document.getElementById('spotifyPlayer');
+
+                createFlowerBurst(); // Ledakan bunga awal
+
+                // Mulai rintik bunga berguguran terus menerus di background (simpan ke variabel flowerInterval)
+                flowerInterval = setInterval(createFallingFlower, 250); 
+
+                giftScreen.style.opacity = '0';
+                setTimeout(() => {
+                    giftScreen.style.display = 'none';
+                    
+                    mainContent.style.display = 'block';
+                    setTimeout(() => { mainContent.style.opacity = '1'; }, 50);
+
+                    spotifyPlayer.classList.add('show');
+                    music.play().catch(err => console.log("Autoplay musik diblokir."));
+                }, 800);
+            } else {
+                alert("Password-nya salah sayang! Coba lagi... 🤭❤️");
+                document.getElementById('passwordField').value = "";
+            }
+        }
+
+        // --- 2. PINDAH KE HALAMAN VIDEO ---
+        function keHalamanVideo() {
+            const mainContent = document.getElementById('mainContent');
+            const videoPage = document.getElementById('videoPage');
+            const spotifyPlayer = document.getElementById('spotifyPlayer');
+
+            // --- PERUBAHAN DISINI ---
+            // 1. Hentikan musik background dan sembunyikan player
+            music.pause();
+            spotifyPlayer.classList.remove('show');
+            
+            // 2. Hentikan interval munculnya bunga baru
+            clearInterval(flowerInterval);
+            
+            // 3. Hapus sisa-sisa bunga yang masih melayang di layar
+            document.getElementById('particle-container').innerHTML = '';
+            // -------------------------
+
+            createFlowerBurst(); // Kejutan ledakan klik tombol
+            window.scrollTo({ top: 0, behavior: 'smooth' }); 
+
+            mainContent.style.opacity = '0';
+            setTimeout(() => {
+                mainContent.style.display = 'none';
+
+                videoPage.style.display = 'block';
+                setTimeout(() => { 
+                    videoPage.style.opacity = '1'; 
+                    specialVideo.play().catch(err => console.log("Autoplay video diblokir browser."));
+                }, 50);
+            }, 800);
+        }
+
+        // --- 3. EFEK LEDAKAN (Hanya saat tombol ditekan) ---
+        function createFlowerBurst() {
+            const container = document.getElementById('particle-container');
+            const flowers = ['🌸', '🌹', '✨', '💖'];
+            const particleCount = 60; 
+
+            for (let i = 0; i < particleCount; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'flower-particle';
+                particle.textContent = flowers[Math.floor(Math.random() * flowers.length)];
+
+                particle.style.left = '50%';
+                particle.style.top = '50%';
+
+                const angle = Math.random() * Math.PI * 2;
+                const velocity = 80 + Math.random() * 300; 
+                const x = Math.cos(angle) * velocity + 'px';
+                const y = Math.sin(angle) * velocity + 'px';
+                const r = Math.random() * 360 + 'deg';
+
+                particle.style.setProperty('--x', x);
+                particle.style.setProperty('--y', y);
+                particle.style.setProperty('--r', r);
+
+                container.appendChild(particle);
+                setTimeout(() => { particle.remove(); }, 2500);
+            }
+        }
+
+        // --- 4. EFEK BUNGA BERGUGURAN (Realistis dari Atas) ---
+        function createFallingFlower() {
+            const container = document.getElementById('particle-container');
+            // Menggunakan ikon kelopak yang lebih natural
+            const flowers = ['🌸', '💮', '🤍', '✨']; 
+            
+            const particle = document.createElement('div');
+            particle.className = 'falling-flower';
+            particle.textContent = flowers[Math.floor(Math.random() * flowers.length)];
+
+            // Posisi awal horizontal (acak di seluruh lebar layar)
+            particle.style.left = Math.random() * 100 + 'vw';
+            
+            // Ukuran kelopak diacak (agar ada efek jauh & dekat)
+            const size = Math.random() * 15 + 10; 
+            particle.style.fontSize = size + 'px';
+
+            // Gerakan meliuk ke kanan/kiri secara acak (angin)
+            const sway = (Math.random() - 0.5) * 300 + 'px'; 
+            
+            // Putaran kelopak bunga saat jatuh
+            const rot = Math.random() * 360 + 360 + 'deg'; 
+            
+            particle.style.setProperty('--sway', sway);
+            particle.style.setProperty('--rot', rot);
+
+            // Kecepatan jatuh diacak agar tidak seragam (durasi 5 - 12 detik)
+            const duration = Math.random() * 7 + 5; 
+            particle.style.animationDuration = duration + 's';
+
+            container.appendChild(particle);
+
+            // Hapus elemen saat sudah keluar dari layar agar web tidak berat
+            setTimeout(() => { particle.remove(); }, duration * 1000);
+        }
+
+        // --- 5. KONTROL MUSIK ---
+        function toggleMusic() {
+            if (music.paused) {
+                music.play();
+                playIcon.className = "fa-solid fa-circle-pause";
+            } else {
+                music.pause();
+                playIcon.className = "fa-solid fa-circle-play";
+            }
+        }
+
+        // Enter untuk buka password
+        document.getElementById('passwordField').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') verifikasiPassword();
+        });
+    </script>
+</body>
+</html>
